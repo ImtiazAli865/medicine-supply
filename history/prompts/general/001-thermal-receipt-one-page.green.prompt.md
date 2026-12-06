@@ -43,7 +43,7 @@ A probe showed that Chromium ignores `size: 80mm auto` (a width with `auto` is n
 - Impact: thermal receipts have no margin, no blank length and one page, in Chromium's PDF output.
 - Tests: see above; a real printer was not used.
 - Files: see the list above.
-- Next prompts: restore the paused test project, run the browser tests, then commit.
+- Next prompts: a pull request when the owner says.
 - Reflection: the first browser run failed in under a second on every test because the test database was unreachable.
 
 ## Evaluation notes (flywheel)
