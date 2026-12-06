@@ -67,15 +67,15 @@ test.describe("US3: print the invoice", () => {
     const sheet = page.getByTestId("invoice-print");
     await expect(sheet).toHaveAttribute("data-layout", "thermal");
     const css = await page.evaluate(() => Array.from(document.querySelectorAll("style")).map((s) => s.textContent ?? "").join("\n"));
-    expect(css).toContain("@page { size: 80mm auto; margin: 3mm; }");
+    expect(css).toContain("@page { size: 80mm auto; margin: 0; }");
     await expect(page.getByTestId("print-number")).toHaveText(number);
     await expect(page.getByTestId("print-line")).toHaveCount(2);
     await expect(page.getByTestId("print-grand-total")).toHaveText("PKR 2,805.00");
     const fit = await sheet.evaluate((el) => ({ over: el.scrollWidth - el.clientWidth, width: el.getBoundingClientRect().width }));
     expect(fit.over).toBeLessThanOrEqual(1);
-    // 80 mm paper with 3 mm margins leaves 74 mm = about 280 CSS pixels.
-    expect(fit.width).toBeGreaterThan(270);
-    expect(fit.width).toBeLessThan(290);
+    // The receipt is the paper width (80 mm = about 302 CSS pixels) with 4 mm of padding inside it.
+    expect(fit.width).toBeGreaterThan(300);
+    expect(fit.width).toBeLessThan(305);
     expectNoForbiddenWords(await sheet.innerText());
     const pdf = await page.pdf({ width: "80mm" });
     expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
@@ -85,10 +85,12 @@ test.describe("US3: print the invoice", () => {
     await page.goto(`/invoices/${invoiceId}/print?layout=thermal`);
     await page.emulateMedia({ media: "print" });
     const css58 = await page.evaluate(() => Array.from(document.querySelectorAll("style")).map((s) => s.textContent ?? "").join("\n"));
-    expect(css58).toContain("@page { size: 58mm auto; margin: 3mm; }");
+    expect(css58).toContain("@page { size: 58mm auto; margin: 0; }");
+    await expect(page.getByTestId("invoice-print")).toBeVisible();
     const narrow = await page.getByTestId("invoice-print").evaluate((el) => ({ over: el.scrollWidth - el.clientWidth, width: el.getBoundingClientRect().width }));
     expect(narrow.over).toBeLessThanOrEqual(1);
-    expect(narrow.width).toBeLessThan(215);
+    // 58 mm = about 219 CSS pixels. (The exact width of this paper is also checked in invoice-thermal-single-page.spec.ts.)
+    expect(narrow.width).toBeLessThan(222);
   });
 
   test("does not print a line with delivered 0, and prints only the business name when no details are saved", async ({ page, freshTenant }) => {

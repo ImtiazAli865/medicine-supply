@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 import { InvoicePrintView } from "@/components/invoices/InvoicePrintView";
 import { PrintLayoutToolbar } from "@/components/invoices/PrintLayoutToolbar";
+import { ThermalPageSize } from "@/components/invoices/ThermalPageSize";
 import { requirePageContext } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/errors";
 import { isUuid } from "@/lib/ids";
 import { invoiceUrl } from "@/lib/invoices/client";
 import { getInvoice } from "@/lib/invoices/repository";
 import { parseLayout, parseSummaryChoice } from "@/lib/invoices/status";
+import { thermalPageRule } from "@/lib/invoices/thermal";
 import { getSettings } from "@/lib/settings/repository";
 
 export const metadata = { title: "Print invoice · Medicine Supply" };
@@ -46,7 +48,14 @@ export default async function InvoicePrintPage({ params, searchParams }: PagePro
   return (
     <div className="space-y-4">
       <PrintLayoutToolbar invoiceId={id} layout={layout} backHref={invoiceUrl(id)} backLabel="Invoice" summary={{ available, on, unavailableReason }} />
-      {layout === "thermal" ? <style>{`@page { size: ${width}mm auto; margin: 3mm; }`}</style> : null}
+      {layout === "thermal" ? (
+        <>
+          {/* Roll paper: the page is the paper width with no margin, and nothing around the receipt adds length (the application
+              shell is as tall as the screen, so that is reset here, for this layout only). The measured height is added by ThermalPageSize. */}
+          <style>{`${thermalPageRule(width, null)} @media print { html, body { width: ${width}mm; height: auto; min-height: 0; margin: 0; padding: 0; } .min-h-dvh, .min-h-screen { min-height: 0 !important; } }`}</style>
+          <ThermalPageSize widthMm={width} receiptId="thermal-receipt" />
+        </>
+      ) : null}
       <InvoicePrintView invoice={invoice} layout={layout} thermalWidthMm={width} showSummary={on} />
     </div>
   );

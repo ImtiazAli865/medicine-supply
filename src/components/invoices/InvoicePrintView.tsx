@@ -58,7 +58,9 @@ export function InvoicePrintView({
       <article
         data-testid="invoice-print"
         data-layout="thermal"
-        style={{ width: `${Math.max(thermalWidthMm - 6, 30)}mm` }}
+        id="thermal-receipt"
+        // The receipt is as wide as the paper; the side padding keeps the text off the edges (the page itself has no margin).
+        style={{ width: `${thermalWidthMm}mm`, padding: "0 4mm" }}
         className="mx-auto space-y-2 text-[13px] leading-snug text-black"
       >
         <header className="space-y-0.5 text-center">
